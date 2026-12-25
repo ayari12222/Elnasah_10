@@ -62,7 +62,7 @@ jobs:
             chmod +x gradlew
           fi
 
-      # ✅ إصلاح مشكلة Google Services
+      # ✅ إصلاح Google Services تلقائياً
       - name: Fix Google Services plugin
         run: |
           if [ ! -f "android/app/google-services.json" ]; then
@@ -78,7 +78,7 @@ jobs:
             fi
           fi
 
-      # ✅ إصلاح خطأ jvmTarget في build.gradle.kts
+      # ✅ إصلاح خطأ jvmTarget تلقائياً
       - name: Fix jvmTarget type mismatch
         run: |
           if [ -f "android/app/build.gradle.kts" ]; then

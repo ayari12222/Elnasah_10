@@ -24,33 +24,26 @@ jobs:
           channel: 'stable'
           flutter-version: '3.29.0'
 
-      # ✅ إصلاح pubspec.yaml إذا كان مفقوداً أو بدون قيد SDK
       - name: Ensure valid pubspec.yaml
         run: |
           if [ ! -f "pubspec.yaml" ]; then
-            echo "Creating pubspec.yaml..."
             cat <<'EOF' > pubspec.yaml
           name: elnasah_10
           description: A new Flutter project.
           publish_to: 'none'
           version: 1.0.0+1
-
           environment:
             sdk: '>=3.6.0 <4.0.0'
-
           dependencies:
             flutter:
               sdk: flutter
-
           dev_dependencies:
             flutter_test:
               sdk: flutter
-
           flutter:
             uses-material-design: true
           EOF
           else
-            # إذا كان pubspec.yaml موجوداً، تأكد من وجود قيد SDK واسم صالح
             if ! grep -q "sdk:" pubspec.yaml; then
               echo "environment:" >> pubspec.yaml
               echo "  sdk: '>=3.6.0 <4.0.0'" >> pubspec.yaml
@@ -58,17 +51,22 @@ jobs:
             sed -i 's/^name: .*/name: elnasah_10/' pubspec.yaml
           fi
 
-      # ✅ توليد ملفات الأندرويد و gradlew مع اسم مشروع صالح
       - name: Generate Android files and Gradle wrapper
         run: |
           if [ ! -f "android/gradlew" ] && [ ! -f "gradlew" ]; then
-            echo "gradlew not found, generating flutter android project..."
             flutter create --project-name elnasah_10 --platforms=android .
           fi
           if [ -f "android/gradlew" ]; then
             chmod +x android/gradlew
           elif [ -f "gradlew" ]; then
             chmod +x gradlew
+          fi
+
+      # ✅ الخطوة السحرية: حذف إضافة Google Services إذا لم يكن لديك Firebase
+      - name: Remove Google Services plugin if not needed
+        run: |
+          if [ ! -f "android/app/google-services.json" ]; then
+            sed -i '/com.google.gms.google-services/d' android/app/build.gradle.kts || true
           fi
 
       - name: Get dependencies

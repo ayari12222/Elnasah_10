@@ -18,25 +18,34 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
-          # إذا لم يكن هناك gradlew في المشروع، سيقوم هذا الإجراء بتثبيت Gradle
-          gradle-version: wrapper
+          channel: 'stable'
+          flutter-version: '3.29.0'
 
-      - name: Grant execute permission for gradlew
-        working-directory: android
-        run: chmod +x gradlew
-
-      - name: Build APK with Gradle
-        working-directory: android
+      # ✅ الخطوة الأهم: توليد ملفات مشروع الأندرويد و gradlew إذا لم تكن موجودة
+      - name: Generate Android files and Gradle wrapper
         run: |
-          ls -la
-          ./gradlew assembleRelease --stacktrace
+          if [ ! -f "android/gradlew" ] && [ ! -f "gradlew" ]; then
+            echo "gradlew not found, generating flutter android project..."
+            flutter create --platforms=android .
+          fi
+          # إذا كان gradlew موجوداً داخل android/، انقله أو استخدمه هناك
+          if [ -f "android/gradlew" ]; then
+            chmod +x android/gradlew
+          elif [ -f "gradlew" ]; then
+            chmod +x gradlew
+          fi
 
-      - name: Upload APK Artifact
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
-        if: success()
         with:
-          name: elnaseh-10-release-apk
-          path: android/**/build/outputs/apk/release/*.apk
+          name: Elnaseh-APK
+          path: build/app/outputs/flutter-apk/app-release.apk

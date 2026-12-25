@@ -1,4 +1,4 @@
-name: Build elnaseh_10 APK
+name: build elnaseh_10 APK
 
 on:
   workflow_dispatch:

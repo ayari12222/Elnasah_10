@@ -62,11 +62,29 @@ jobs:
             chmod +x gradlew
           fi
 
-      # ✅ الخطوة السحرية: حذف إضافة Google Services إذا لم يكن لديك Firebase
-      - name: Remove Google Services plugin if not needed
+      # ✅ إصلاح مشكلة Google Services
+      - name: Fix Google Services plugin
         run: |
           if [ ! -f "android/app/google-services.json" ]; then
             sed -i '/com.google.gms.google-services/d' android/app/build.gradle.kts || true
+          else
+            SETTINGS="android/settings.gradle.kts"
+            APP_GRADLE="android/app/build.gradle.kts"
+            if [ -f "$SETTINGS" ] && ! grep -q "com.google.gms.google-services" "$SETTINGS"; then
+              sed -i '/id("org.jetbrains.kotlin.android")/a\    id("com.google.gms.google-services") version "4.4.2" apply false' "$SETTINGS"
+            fi
+            if [ -f "$APP_GRADLE" ] && ! grep -q "com.google.gms.google-services" "$APP_GRADLE"; then
+              sed -i '/id("dev.flutter.flutter-gradle-plugin")/a\    id("com.google.gms.google-services")' "$APP_GRADLE"
+            fi
+          fi
+
+      # ✅ إصلاح خطأ jvmTarget في build.gradle.kts
+      - name: Fix jvmTarget type mismatch
+        run: |
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i 's/jvmTarget = JavaVersion.VERSION_17/jvmTarget = "17"/g' android/app/build.gradle.kts
+            sed -i 's/jvmTarget = JavaVersion.VERSION_1_8/jvmTarget = "1.8"/g' android/app/build.gradle.kts
+            sed -i 's/jvmTarget = JavaVersion.VERSION_11/jvmTarget = "11"/g' android/app/build.gradle.kts
           fi
 
       - name: Get dependencies
